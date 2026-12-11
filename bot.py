@@ -244,6 +244,12 @@ def main(argv):
     current = find_listings(page)
     previous = load_state()
     diag = diagnostics(page, current)
+
+    # Codomo + Plaza + Vestide (sources.py)
+    from sources import other_listings
+    extra, failed, notes = other_listings(CITY)
+    current.update(extra)
+    diag += "\n" + "\n".join(notes)
     print(diag + "\n")
 
     if report and not dry:
@@ -263,13 +269,17 @@ def main(argv):
         if not is_new:
             print(f"Daha once bildirildi: {url}")
             continue
-        msg = format_message(url, item)
+        msg = item.get("message") or format_message(url, item)
         print("BILDIRIM:\n" + msg + "\n")
         if not dry:
             send_telegram(msg)
 
     # Kaybolan ilanlar state'ten duser; tekrar cikarsa yeniden bildirilir
     new_state = {u: {"available": i["available"]} for u, i in current.items()}
+    # Hata veren kaynagin eski kayitlarini koru (yoksa geri gelince tekrar bildirir)
+    for u, v in previous.items():
+        if any(u.startswith(p) for p in failed):
+            new_state.setdefault(u, v)
     if not dry and new_state != previous:
         STATE_FILE.write_text(json.dumps(new_state, indent=2, sort_keys=True) + "\n")
     return 0
