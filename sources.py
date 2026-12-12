@@ -3,9 +3,9 @@
 bot.py bu dosyadaki other_listings() fonksiyonunu cagirir. Her kaynak
 {url: item} dondurur; item["message"] Telegram'a gidecek hazir metindir.
 
-- Codomo: codomo.eu/homes/nl/en sayfalari (sunucuda render edilen HTML,
-  sayfa basi 25 ilan). Sadece CITY sehrindeki ve "Student only" etiketli
-  ilanlar alinir.
+- Codomo: codomo.eu/homes/nl/en?city=<sehir>&concept=students, yani sitede
+  Netherlands + City + Concepts "Codomo Students" filtresinin aynisi
+  (sunucuda render edilen HTML, sayfa basi 25 ilan).
 - Plaza: plaza.newnewnew.space'in herkese acik ilan listesi (JSON).
   CITY sehrindeki tum konutlar alinir (davetle acilan "extra aanbod" haric).
 - Vestide: rooms.vestide.nl/en/find-room/ (sunucuda render edilen HTML).
@@ -69,6 +69,7 @@ def to_number(s):
 
 CODOMO = "https://codomo.eu"
 CODOMO_LIST = CODOMO + "/homes/nl/en"
+CODOMO_CONCEPT = "students"  # sitede "Concepts: Codomo Students"
 UNIT_HREF = re.compile(
     r"^/homes/[a-z]{2}/[a-z]{2}/([a-z0-9-]+)/([a-z0-9-]+)/([a-z0-9-]+)/?$")
 SKIP_TEXT = {"script", "style", "svg", "template", "noscript"}
@@ -76,9 +77,10 @@ MARK = "\x00P:"  # Suspense yer tutucusu isareti
 
 
 class CodomoParser(HTMLParser):
-    """<article> kartlarini toplar. Next.js bazi kart iceriklerini
-    <template id="P:N"> yer tutucusu olarak birakip asil icerigi sayfa
-    sonundaki <div hidden id="S:N"> icine koyuyor; ikisini sonradan birlestiriyoruz."""
+    """<article> kartlarini toplar. Next.js icerigi parca parca gonderiyor:
+    kartlar (ya da kartin bir kismi) sayfa sonundaki <div hidden id="S:N">
+    bloklarinda, yerleri <template id="P:N"> ile isaretli. Kartlari bu
+    bloklarin icinde de ariyor, eksik parcalari sonradan birlestiriyoruz."""
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -93,10 +95,11 @@ class CodomoParser(HTMLParser):
         self._skip = 0
 
     def _sink(self):
-        if self._seg is not None:
-            return self.segments[self._seg]
+        # Kart aciksa metin karta gider (kart gizli bir parcanin icinde olsa bile)
         if self._card is not None:
             return self._card["tokens"]
+        if self._seg is not None:
+            return self.segments[self._seg]
         return None
 
     def handle_starttag(self, tag, attrs):
@@ -114,12 +117,12 @@ class CodomoParser(HTMLParser):
         if self._seg is not None and tag == "div":
             self._seg_depth += 1
         if tag == "article":
-            if self._card is None and self._seg is None:
+            # Aralik 2026'dan beri kartlarin hepsi <div hidden id="S:N"> icinde geliyor
+            if self._card is None:
                 self._card = {"href": "", "title": "", "tokens": []}
                 self._card_depth = 1
                 return
-            if self._card is not None:
-                self._card_depth += 1
+            self._card_depth += 1
         if tag == "template" and (a.get("id") or "").startswith("P:"):
             sink = self._sink()
             if sink is not None:
@@ -161,7 +164,7 @@ class CodomoParser(HTMLParser):
         sink = self._sink()
         if sink is not None:
             sink.append(t)
-        if self._card is not None and self._seg is None and self._in_h3:
+        if self._card is not None and self._in_h3:
             self._card["title"] = (self._card["title"] + " " + t).strip()
 
     def expand(self, tokens, depth=0):
@@ -192,7 +195,9 @@ def parse_codomo_page(page):
 
 def codomo_card_message(card):
     text = card["text"]
-    lines = [f"🏠 Codomo'da {card['title'] or card['city']} (Student only)"]
+    lines = [f"🏠 Codomo Students: {card['title'] or card['city']}"]
+    if "student only" in text.lower():
+        lines.append("Etiket: Student only")
     rent = re.search(r"€\s?([\d.,]+)\s*/\s*month", text)
     service = re.search(r"Excl\.?\s*€\s?([\d.,]+)", text)
     if rent:
@@ -218,10 +223,15 @@ def codomo_card_message(card):
 
 
 def codomo_listings(city):
+    """Sitedeki filtrenin aynisi: Netherlands + sehir + concept "Codomo Students".
+    Filtre sunucuda uygulaniyor, genelde tek sayfa yetiyor."""
+    city_slug = city.lower().replace(" ", "-") if city else ""
     round_key = str(int(time.time()))
     seen, last_page, total, page_no = {}, 1, None, 1
-    while page_no <= min(last_page, 12):
-        params = {"sort": "newest", "r": round_key}
+    while page_no <= min(last_page, 20):
+        params = {"concept": CODOMO_CONCEPT, "sort": "newest", "r": round_key}
+        if city_slug:
+            params["city"] = city_slug
         if page_no > 1:
             params["page"] = page_no
             time.sleep(1)
@@ -247,12 +257,11 @@ def codomo_listings(city):
 
     found = {}
     for c in seen.values():
-        if city and c["city"] != city.lower().replace(" ", "-"):
-            continue
-        if "student only" not in c["text"].lower():
-            continue
+        if city_slug and c["city"] != city_slug:
+            continue  # guvenlik: filtre bir gun bozulursa baska sehir gelmesin
         found[CODOMO + c["href"]] = {"available": None, "message": codomo_card_message(c)}
-    note = f"Codomo: {len(found)} uygun ilan (sitede toplam {total if total is not None else len(seen)})"
+    note = (f"Codomo: {len(found)} uygun ilan (filtrede "
+            f"{total if total is not None else len(seen)} ilan)")
     return found, note
 
 
