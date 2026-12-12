@@ -232,7 +232,10 @@ def codomo_listings(city):
         cards, page_total, max_page = parse_codomo_page(page)
         if page_no == 1:
             if not cards and page_total != 0:
-                raise RuntimeError("ilan kartı bulunamadı (site yapısı değişmiş olabilir)")
+                title = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+                title = " ".join(title.group(1).split())[:80] if title else "?"
+                raise RuntimeError(f"ilan kartı yok; sayfa başlığı: {title}; "
+                                   f"uzunluk: {len(page)}; curl_cffi: {'var' if creq else 'yok'}")
             total = page_total
             last_page = max(max_page, math.ceil((total or 0) / 25) or 1)
         new = [c for c in cards if c["slug"] not in seen]
