@@ -32,9 +32,6 @@
   "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0403-room-22": {
     "available": null
   },
-  "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0603-room-26": {
-    "available": null
-  },
   "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0604-room-36": {
     "available": null
   },
@@ -44,7 +41,22 @@
   "https://plaza.newnewnew.space/en/availables-places/living-place/details/17953-bomansplaats-65-eindhoven": {
     "available": null
   },
-  "https://plaza.newnewnew.space/en/availables-places/living-place/details/17963-delampendriessen-31-525-eindhoven": {
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13773": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13851": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13852": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13853": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13854": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13855": {
     "available": null
   }
 }
