@@ -8,6 +8,15 @@
   "https://codomo.eu/homes/nl/en/eindhoven/the-cube/stadhoudersweg-70": {
     "available": null
   },
+  "https://codomo.eu/homes/nl/en/eindhoven/the-wall/beukenlaan-143-261": {
+    "available": null
+  },
+  "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0104-room-32": {
+    "available": null
+  },
+  "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0203-room-26": {
+    "available": null
+  },
   "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0304-room-34": {
     "available": null
   },
@@ -17,6 +26,9 @@
   "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0403-room-22": {
     "available": null
   },
+  "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0502-room-13": {
+    "available": null
+  },
   "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-0604-room-36": {
     "available": null
   },
@@ -24,24 +36,6 @@
     "available": null
   },
   "https://codomo.eu/homes/nl/en/eindhoven/vb-student-living/boschdijk-525-1104-room-31": {
-    "available": null
-  },
-  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13773": {
-    "available": null
-  },
-  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13851": {
-    "available": null
-  },
-  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13852": {
-    "available": null
-  },
-  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13853": {
-    "available": null
-  },
-  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13854": {
-    "available": null
-  },
-  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13855": {
     "available": null
   },
   "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13856": {
@@ -60,6 +54,24 @@
     "available": null
   },
   "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13862": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13863": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13866": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13868": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13871": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13874": {
+    "available": null
+  },
+  "https://rooms.vestide.nl/en/find-room/detail-accommodation/?detailId=13876": {
     "available": null
   }
 }
